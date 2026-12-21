@@ -21,6 +21,71 @@ int processBuffer(Event events[], int *count, int minutesPassed);
 int updateAbsoluteTime(int h, int m);
 
 int main(void) {
+    Event buffer[BUFFER_SIZE];
+    Event event;
+
+    int count = 0;
+    int received = 0;
+    int duplicates = 0;
+    int archived = 0;
+
+    int previousTime = -1;
+    int dayOffset = 0;
+    int archiveStart = -1;
+
+    while (readEvent(&event)) {
+        received++;
+
+        int currentTime = updateAbsoluteTime(event.h, event.m);
+
+        if (previousTime != -1 && currentTime < previousTime) {
+            dayOffset += 1440;
+        }
+
+        currentTime += dayOffset;
+        previousTime = currentTime;
+
+        if (count > 0) {
+            int oldCount = count;
+
+            if (processBuffer(buffer, &count,
+                              currentTime - archiveStart)) {
+                archived += oldCount;
+                archiveStart = currentTime;
+            }
+        }
+
+        if (isDuplicate(buffer, count, &event)) {
+            duplicates++;
+            continue;
+        }
+
+        if (count == 0) {
+            archiveStart = currentTime;
+        }
+
+        buffer[count++] = event;
+
+        if (count >= ARCHIVE_LIMIT) {
+            int oldCount = count;
+
+            if (processBuffer(buffer, &count, 0)) {
+                archived += oldCount;
+                archiveStart = currentTime;
+            }
+        }
+    }
+
+    if (count > 0) {
+        if (writeArchive(buffer, count)) {
+            archived += count;
+        }
+    }
+
+    printf("Получено сообщений: %d\n", received);
+    printf("Отброшено дубликатов: %d\n", duplicates);
+    printf("Записано в архив: %d\n", archived);
+
     return 0;
 }
 
@@ -38,6 +103,7 @@ int isDuplicate(Event events[], int count, Event *newEvent) {
             return 1;
         }
     }
+
     return 0;
 }
 
