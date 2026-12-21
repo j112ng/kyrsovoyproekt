@@ -11,6 +11,7 @@ typedef struct {
 } Event;
 
 int readEvent(Event *event);
+int isDuplicate(Event events[], int count, Event *newEvent);
 
 int main(void) {
     return 0;
@@ -23,4 +24,16 @@ int readEvent(Event *event) {
                  &event->node,
                  &event->disk,
                  &event->free) == 5;
+}
+
+int isDuplicate(Event events[], int count, Event *newEvent) {
+    for (int i = 0; i < count; i++) {
+        if (events[i].node == newEvent->node &&
+            events[i].disk == newEvent->disk &&
+            events[i].free == newEvent->free) {
+            return 1;
+        }
+    }
+
+    return 0;
 }
