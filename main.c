@@ -17,6 +17,7 @@ int readEvent(Event *event);
 int isDuplicate(Event events[], int count, Event *newEvent);
 int shouldArchive(int count, int minutesPassed);
 int writeArchive(Event events[], int count);
+int processBuffer(Event events[], int *count, int minutesPassed);
 
 int main(void) {
     return 0;
@@ -58,4 +59,17 @@ int writeArchive(Event events[], int count) {
 
     fclose(file);
     return 1;
+}
+
+int processBuffer(Event events[], int *count, int minutesPassed) {
+    if (!shouldArchive(*count, minutesPassed)) {
+        return 0;
+    }
+
+    if (writeArchive(events, *count)) {
+        *count = 0;
+        return 1;
+    }
+
+    return 0;
 }
