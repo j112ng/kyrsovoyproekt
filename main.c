@@ -18,6 +18,7 @@ int isDuplicate(Event events[], int count, Event *newEvent);
 int shouldArchive(int count, int minutesPassed);
 int writeArchive(Event events[], int count);
 int processBuffer(Event events[], int *count, int minutesPassed);
+int updateAbsoluteTime(int h, int m);
 
 int main(void) {
     return 0;
@@ -72,4 +73,8 @@ int processBuffer(Event events[], int *count, int minutesPassed) {
     }
 
     return 0;
+}
+
+int updateAbsoluteTime(int h, int m) {
+    return h * 60 + m;
 }
