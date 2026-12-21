@@ -63,7 +63,7 @@ int main(void) {
 }
 
 seen[seenCount++] = event;
-        }
+        
 
         if (count == 0) {
             archiveStart = currentTime;
