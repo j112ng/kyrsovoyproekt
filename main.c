@@ -22,8 +22,14 @@ int updateAbsoluteTime(int h, int m);
 
 int main(void) {
     Event buffer[BUFFER_SIZE];
-    Event seen[10000];
-    int seenCount = 0;
+    Event *seen = malloc(100 * sizeof(Event));
+int seenCount = 0;
+int seenCapacity = 100;
+
+if (seen == NULL) {
+    printf("Ошибка выделения памяти\n");
+    return 1;
+}
     Event event;
 
     int count = 0;
