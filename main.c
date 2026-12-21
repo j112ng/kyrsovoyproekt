@@ -68,6 +68,20 @@ if (seen == NULL) {
     continue;
 }
 
+if (seenCount >= seenCapacity) {
+    seenCapacity *= 2;
+
+    Event *temp = realloc(seen, seenCapacity * sizeof(Event));
+
+    if (temp == NULL) {
+        printf("Ошибка выделения памяти\n");
+        free(seen);
+        return 1;
+    }
+
+    seen = temp;
+}
+
 seen[seenCount++] = event;
         
 
@@ -96,7 +110,8 @@ seen[seenCount++] = event;
     printf("Получено сообщений: %d\n", received);
     printf("Отброшено дубликатов: %d\n", duplicates);
     printf("Записано в архив: %d\n", archived);
-
+    
+    free(seen);
     return 0;
 }
 
