@@ -16,6 +16,7 @@ typedef struct {
 int readEvent(Event *event);
 int isDuplicate(Event events[], int count, Event *newEvent);
 int shouldArchive(int count, int minutesPassed);
+int writeArchive(Event events[], int count);
 
 int main(void) {
     return 0;
@@ -23,11 +24,8 @@ int main(void) {
 
 int readEvent(Event *event) {
     return scanf("%d:%d %d %d %d",
-                 &event->h,
-                 &event->m,
-                 &event->node,
-                 &event->disk,
-                 &event->free) == 5;
+                 &event->h, &event->m,
+                 &event->node, &event->disk, &event->free) == 5;
 }
 
 int isDuplicate(Event events[], int count, Event *newEvent) {
@@ -38,14 +36,26 @@ int isDuplicate(Event events[], int count, Event *newEvent) {
             return 1;
         }
     }
-
     return 0;
 }
 
 int shouldArchive(int count, int minutesPassed) {
-    if (count >= ARCHIVE_LIMIT || minutesPassed >= 60) {
-        return 1;
+    return count >= ARCHIVE_LIMIT || minutesPassed >= 60;
+}
+
+int writeArchive(Event events[], int count) {
+    FILE *file = fopen("archive.txt", "a");
+
+    if (file == NULL) {
+        return 0;
     }
 
-    return 0;
+    for (int i = 0; i < count; i++) {
+        fprintf(file, "%02d:%02d %d %d %d\n",
+                events[i].h, events[i].m,
+                events[i].node, events[i].disk, events[i].free);
+    }
+
+    fclose(file);
+    return 1;
 }
