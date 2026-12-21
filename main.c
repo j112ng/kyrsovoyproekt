@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define BUFFER_SIZE 100
+#define ARCHIVE_LIMIT 96
+
 typedef struct {
     int h;
     int m;
@@ -12,6 +15,7 @@ typedef struct {
 
 int readEvent(Event *event);
 int isDuplicate(Event events[], int count, Event *newEvent);
+int shouldArchive(int count, int minutesPassed);
 
 int main(void) {
     return 0;
@@ -33,6 +37,14 @@ int isDuplicate(Event events[], int count, Event *newEvent) {
             events[i].free == newEvent->free) {
             return 1;
         }
+    }
+
+    return 0;
+}
+
+int shouldArchive(int count, int minutesPassed) {
+    if (count >= ARCHIVE_LIMIT || minutesPassed >= 60) {
+        return 1;
     }
 
     return 0;
