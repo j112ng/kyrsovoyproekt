@@ -22,6 +22,8 @@ int updateAbsoluteTime(int h, int m);
 
 int main(void) {
     Event buffer[BUFFER_SIZE];
+    Event seen[10000];
+    int seenCount = 0;
     Event event;
 
     int count = 0;
@@ -55,9 +57,12 @@ int main(void) {
             }
         }
 
-        if (isDuplicate(buffer, count, &event)) {
-            duplicates++;
-            continue;
+        if (isDuplicate(seen, seenCount, &event)) {
+    duplicates++;
+    continue;
+}
+
+seen[seenCount++] = event;
         }
 
         if (count == 0) {
