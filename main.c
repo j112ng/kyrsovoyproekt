@@ -39,12 +39,12 @@ int main(void) {
 
         int currentTime = updateAbsoluteTime(event.h, event.m);
 
-        if (previousTime != -1 && currentTime < previousTime) {
+       if (previousTime != -1 && currentTime < previousTime) {
             dayOffset += 1440;
         }
 
-        currentTime += dayOffset;
         previousTime = currentTime;
+        currentTime += dayOffset;
 
       if (count > 0) {
     int written = processBuffer(buffer, &count,
@@ -153,13 +153,7 @@ int processBuffer(Event events[], int *count,
     return 0;
 }
 
-    if (writeArchive(events, *count)) {
-        *count = 0;
-        return 1;
-    }
-
-    return 0;
-}
+  
 
 int updateAbsoluteTime(int h, int m) {
     return h * 60 + m;
