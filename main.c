@@ -33,6 +33,14 @@ int main(void) {
     int previousTime = -1;
     int dayOffset = 0;
     int archiveStart = -1;
+    Event *seen = malloc(BUFFER_SIZE * sizeof(Event));
+int seenCount = 0;
+int seenCapacity = BUFFER_SIZE;
+
+if (seen == NULL) {
+    printf("Ошибка выделения памяти.\n");
+    return 1;
+}
 
     while (readEvent(&event)) {
         received++;
@@ -57,6 +65,28 @@ int main(void) {
     }
 }
     
+
+       if (isDuplicate(seen, seenCount, &event)) {
+            duplicates++;
+            continue;
+        }
+
+        if (seenCount >= seenCapacity) {
+            seenCapacity *= 2;
+
+            Event *temp = realloc(seen,
+                                  seenCapacity * sizeof(Event));
+
+            if (temp == NULL) {
+                printf("Ошибка выделения памяти.\n");
+                free(seen);
+                return 1;
+            }
+
+            seen = temp;
+        }
+
+        seen[seenCount++] = event;
 
         if (count == 0) {
             archiveStart = currentTime;
@@ -149,7 +179,7 @@ int processBuffer(Event events[], int *count,
         *count = 0;
         return uniqueCount;
     }
-
+    free(seen):
     return 0;
 }
 
