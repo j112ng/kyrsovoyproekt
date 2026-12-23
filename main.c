@@ -17,7 +17,7 @@ int isDuplicate(Event events[], int count, Event *newEvent);
 int shouldArchive(int count, int minutesPassed);
 int writeArchive(Event events[], int count);
 int processBuffer(Event events[], int *count,
- int minutesPassed, int *duplicates);
+                  int minutesPassed, int *duplicates);
 int updateAbsoluteTime(int h, int m);
 
 int main(void) {
@@ -46,16 +46,17 @@ int main(void) {
         currentTime += dayOffset;
         previousTime = currentTime;
 
-        if (count > 0) {
-            int oldCount = count;
+      if (count > 0) {
+    int written = processBuffer(buffer, &count,
+                                currentTime - archiveStart,
+                                &duplicates);
 
-            if (processBuffer(buffer, &count,
-                              currentTime - archiveStart)) {
-                archived += oldCount;
-                archiveStart = currentTime;
-            }
-        }
-        
+    if (written > 0) {
+        archived += written;
+        archiveStart = currentTime;
+    }
+}
+    
 
         if (count == 0) {
             archiveStart = currentTime;
@@ -63,27 +64,26 @@ int main(void) {
 
         buffer[count++] = event;
 
-        if (count >= ARCHIVE_LIMIT) {
-            int oldCount = count;
+      if (count >= ARCHIVE_LIMIT) {
+    int written = processBuffer(buffer, &count, 0, &duplicates);
 
-            if (processBuffer(buffer, &count, 0)) {
-                archived += oldCount;
-                archiveStart = currentTime;
-            }
-        }
+    if (written > 0) {
+        archived += written;
+        archiveStart = currentTime;
+    }
+}
     }
 
-    if (count > 0) {
-        if (writeArchive(buffer, count)) {
-            archived += count;
-        }
-    }
+       if (count > 0) {
+    int written = processBuffer(buffer, &count, 60, &duplicates);
+    archived += written;
+}
 
     printf("Получено сообщений: %d\n", received);
     printf("Отброшено дубликатов: %d\n", duplicates);
     printf("Записано в архив: %d\n", archived);
     
-    free(seen);
+    
     return 0;
 }
 
@@ -126,10 +126,32 @@ int writeArchive(Event events[], int count) {
     return 1;
 }
 
-int processBuffer(Event events[], int *count, int minutesPassed) {
+int processBuffer(Event events[], int *count,
+                  int minutesPassed, int *duplicates) {
+
     if (!shouldArchive(*count, minutesPassed)) {
         return 0;
     }
+
+    int uniqueCount = 0;
+
+    for (int i = 0; i < *count; i++) {
+        if (isDuplicate(events, uniqueCount, &events[i])) {
+            (*duplicates)++;
+        }
+        else {
+            events[uniqueCount] = events[i];
+            uniqueCount++;
+        }
+    }
+
+    if (writeArchive(events, uniqueCount)) {
+        *count = 0;
+        return uniqueCount;
+    }
+
+    return 0;
+}
 
     if (writeArchive(events, *count)) {
         *count = 0;
