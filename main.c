@@ -113,7 +113,7 @@ if (seen == NULL) {
     printf("Отброшено дубликатов: %d\n", duplicates);
     printf("Записано в архив: %d\n", archived);
     
-    
+    free(seen):
     return 0;
 }
 
@@ -179,7 +179,7 @@ int processBuffer(Event events[], int *count,
         *count = 0;
         return uniqueCount;
     }
-    free(seen):
+    
     return 0;
 }
 
