@@ -16,19 +16,13 @@ int readEvent(Event *event);
 int isDuplicate(Event events[], int count, Event *newEvent);
 int shouldArchive(int count, int minutesPassed);
 int writeArchive(Event events[], int count);
-int processBuffer(Event events[], int *count, int minutesPassed);
+int processBuffer(Event events[], int *count,
+ int minutesPassed, int *duplicates);
 int updateAbsoluteTime(int h, int m);
 
 int main(void) {
     Event buffer[BUFFER_SIZE];
-    Event *seen = malloc(100 * sizeof(Event));
-int seenCount = 0;
-int seenCapacity = 100;
-
-if (seen == NULL) {
-    printf("Ошибка выделения памяти\n");
-    return 1;
-}
+    
     Event event;
 
     int count = 0;
@@ -61,27 +55,6 @@ if (seen == NULL) {
                 archiveStart = currentTime;
             }
         }
-
-        if (isDuplicate(seen, seenCount, &event)) {
-    duplicates++;
-    continue;
-}
-
-if (seenCount >= seenCapacity) {
-    seenCapacity *= 2;
-
-    Event *temp = realloc(seen, seenCapacity * sizeof(Event));
-
-    if (temp == NULL) {
-        printf("Ошибка выделения памяти\n");
-        free(seen);
-        return 1;
-    }
-
-    seen = temp;
-}
-
-seen[seenCount++] = event;
         
 
         if (count == 0) {
