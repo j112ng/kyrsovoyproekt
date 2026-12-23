@@ -113,7 +113,7 @@ if (seen == NULL) {
     printf("Отброшено дубликатов: %d\n", duplicates);
     printf("Записано в архив: %d\n", archived);
     
-    free(seen);2
+    free(seen);
     return 0;
 }
 
