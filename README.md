@@ -95,7 +95,8 @@
 
 После окончания ввода программа обрабатывает оставшиеся сообщения, выводит статистику и освобождает выделенную память.
 
-<img width="497" height="1920" alt="image" src="https://github.com/user-attachments/assets/dff71fd5-8642-4466-b7dc-70adffe3be44" />
+<img width="496" height="1920" alt="image" src="https://github.com/user-attachments/assets/530a694f-eed9-4bee-9094-73a049d6d2b6" />
+
 
 ## 7. Условия архивации
 
