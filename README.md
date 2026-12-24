@@ -152,8 +152,6 @@ return h * 60 + m;
 
 Это позволяет вычислять промежутки времени между сообщениями.
 
-<img width="1280" height="1011" alt="image" src="https://github.com/user-attachments/assets/8efffc73-2e7a-4561-87ff-7dfde4501c08" />
-
 
 12. Результат работы программы
 
